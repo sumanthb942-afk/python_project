@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Register | SecureBank{% endblock %}
+{% block eyebrow %}Customer onboarding{% endblock %}
+{% block heading %}Create a customer profile{% endblock %}
+{% block content %}
+<section class="auth-layout">
+    <form class="form-card reveal" method="post">
+        {{ form.hidden_tag() }}
+        <label>{{ form.name.label }}{{ form.name(class="input", placeholder="Your full name") }}</label>
+        {% for error in form.name.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <label>{{ form.email.label }}{{ form.email(class="input", placeholder="you@example.com") }}</label>
+        {% for error in form.email.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <label>{{ form.password.label }}{{ form.password(class="input", placeholder="Strong password") }}</label>
+        {% for error in form.password.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <label>{{ form.confirm_password.label }}{{ form.confirm_password(class="input", placeholder="Repeat password") }}</label>
+        {% for error in form.confirm_password.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <button class="primary-button full" type="submit">Create profile</button>
+        <p class="muted center">Already registered? <a href="{{ url_for('auth.login') }}">Login</a></p>
+    </form>
+    <aside class="info-panel reveal delay-1">
+        <h3>What happens next?</h3>
+        <p>Your profile is created first. An accountant, manager, or admin can then open a savings or current account for you.</p>
+    </aside>
+</section>
+{% endblock %}

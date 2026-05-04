@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}Not Found | SecureBank{% endblock %}
+{% block heading %}Page not found{% endblock %}
+{% block content %}<section class="panel reveal"><p>The page you requested does not exist.</p><a class="primary-button" href="{{ url_for('dashboard.index') if current_user.is_authenticated else url_for('auth.landing') }}">Go back</a></section>{% endblock %}

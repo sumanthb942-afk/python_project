@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Login | SecureBank{% endblock %}
+{% block eyebrow %}Secure local access{% endblock %}
+{% block heading %}Login to your role workspace{% endblock %}
+{% block content %}
+<section class="auth-layout">
+    <form class="form-card reveal" method="post">
+        {{ form.hidden_tag() }}
+        <label>{{ form.email.label }}{{ form.email(class="input", placeholder="admin@securebank.com") }}</label>
+        {% for error in form.email.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <label>{{ form.password.label }}{{ form.password(class="input", placeholder="Minimum 8 characters") }}</label>
+        {% for error in form.password.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <button class="primary-button full" type="submit">Login securely</button>
+        <p class="muted center">New customer? <a href="{{ url_for('auth.register') }}">Create profile</a></p>
+    </form>
+    <aside class="info-panel reveal delay-1">
+        <h3>Demo users</h3>
+        <p>Run <code>python -m flask --app manage.py seed-demo</code>, then use any demo account below.</p>
+        <div class="demo-login-grid">
+            <button type="button" class="demo-login" data-email="admin@securebank.com" data-password="Admin@12345">Admin</button>
+            <button type="button" class="demo-login" data-email="manager@securebank.com" data-password="Manager@12345">Manager</button>
+            <button type="button" class="demo-login" data-email="accountant@securebank.com" data-password="Accountant@12345">Accountant</button>
+            <button type="button" class="demo-login" data-email="auditor@securebank.com" data-password="Auditor@12345">Auditor</button>
+            <button type="button" class="demo-login" data-email="support@securebank.com" data-password="Support@12345">Support</button>
+            <button type="button" class="demo-login" data-email="customer@securebank.com" data-password="Customer@12345">Customer</button>
+        </div>
+        <div class="mini-code">Local SQLite only • No pgAdmin4 • Demo-ready</div>
+    </aside>
+</section>
+{% endblock %}

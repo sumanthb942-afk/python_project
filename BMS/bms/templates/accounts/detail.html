@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ account.account_number }} | SecureBank{% endblock %}
+{% block eyebrow %}Account details{% endblock %}
+{% block heading %}{{ account.account_number }}{% endblock %}
+{% block content %}
+<section class="account-hero reveal">
+    <div>
+        <span class="badge">{{ account.account_type }} • {{ account.status|title }}</span>
+        <h2>{{ account.owner.name }}</h2>
+        <p>{{ account.owner.email }}</p>
+    </div>
+    <div class="balance-orb">
+        <span>Available balance</span>
+        <strong>{{ account.display_balance }}</strong>
+    </div>
+</section>
+<section class="quick-actions reveal delay-1">
+    {% if current_user.has_permission('DEPOSIT_OWN') or current_user.has_permission('PROCESS_DEPOSIT') %}<a class="feature-card" href="{{ url_for('transactions.deposit') }}"><strong>Deposit</strong><span>Add money to this account.</span></a>{% endif %}
+    {% if current_user.has_permission('WITHDRAW_OWN') or current_user.has_permission('PROCESS_WITHDRAWAL') %}<a class="feature-card" href="{{ url_for('transactions.withdraw') }}"><strong>Withdraw</strong><span>Withdraw with balance validation.</span></a>{% endif %}
+    {% if current_user.has_permission('TRANSFER_OWN') or current_user.has_permission('PROCESS_TRANSFER') %}<a class="feature-card" href="{{ url_for('transactions.transfer') }}"><strong>Transfer</strong><span>Move money to another account.</span></a>{% endif %}
+</section>
+{% if current_user.has_permission('MANAGE_ACCOUNT_STATUS') or current_user.has_permission('DELETE_ACCOUNT') %}
+<section class="panel reveal">
+    <div class="panel-head"><h2>Staff controls</h2></div>
+    {% if current_user.has_permission('MANAGE_ACCOUNT_STATUS') %}
+    <form class="inline-form" method="post" action="{{ url_for('accounts.update_status', account_number=account.account_number) }}">
+        {{ status_form.hidden_tag() }}
+        {{ status_form.status(class="input") }}
+        <button class="ghost-button" type="submit">Update status</button>
+    </form>
+    {% endif %}
+    {% if current_user.has_permission('DELETE_ACCOUNT') %}
+    <form class="inline-form" method="post" action="{{ url_for('accounts.delete_account', account_number=account.account_number) }}" data-confirm="Delete this account permanently? This works only when balance is zero.">
+        {{ empty_form.hidden_tag() }}
+        <button class="danger-button" type="submit">Delete Account</button>
+    </form>
+    {% endif %}
+</section>
+{% endif %}
+<section class="panel reveal">
+    <div class="panel-head"><h2>Transaction history</h2></div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Date</th><th>Type</th><th>Reference</th><th>Amount</th><th>Balance after</th><th>Note</th></tr></thead>
+            <tbody>
+            {% for t in transactions %}
+                <tr>
+                    <td>{{ t.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+                    <td><span class="status-chip">{{ t.transaction_type.replace('_', ' ')|title }}</span></td>
+                    <td>{{ t.reference }}</td>
+                    <td class="{{ 'positive' if t.amount >= 0 else 'negative' }}">{{ t.signed_amount }}</td>
+                    <td>₹{{ "{:,.2f}".format(t.balance_after) }}</td>
+                    <td>{{ t.note or '-' }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6" class="center muted">No transactions yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

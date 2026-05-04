@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}Rate Limited | SecureBank{% endblock %}
+{% block heading %}Too many requests{% endblock %}
+{% block content %}<section class="panel reveal"><p>{{ message or 'Rate limit exceeded. Try again later.' }}</p><a class="primary-button" href="{{ url_for('dashboard.index') if current_user.is_authenticated else url_for('auth.login') }}">Go back</a></section>{% endblock %}

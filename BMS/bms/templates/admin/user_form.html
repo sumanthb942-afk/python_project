@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Create' if mode == 'new' else 'Edit' }} User | SecureBank{% endblock %}
+{% block eyebrow %}User administration{% endblock %}
+{% block heading %}{{ 'Create user' if mode == 'new' else 'Edit user' }}{% endblock %}
+{% block content %}
+<section class="auth-layout">
+    <form class="form-card reveal" method="post">
+        {{ form.hidden_tag() }}
+        <label>{{ form.name.label }}{{ form.name(class="input") }}</label>
+        {% for error in form.name.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <label>{{ form.email.label }}{{ form.email(class="input") }}</label>
+        {% for error in form.email.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <label>{{ form.role.label }}{{ form.role(class="input") }}</label>
+        {% for error in form.role.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <label>{{ form.password.label }}{{ form.password(class="input", placeholder="Leave blank while editing to keep old password") }}</label>
+        {% for error in form.password.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <button class="primary-button full" type="submit">Save user</button>
+    </form>
+    <aside class="info-panel reveal delay-1"><h3>Role permissions</h3><ul class="check-list"><li>Admin: complete local system control.</li><li>Manager: branch supervision and audit visibility.</li><li>Accountant: money operations and account opening.</li><li>Auditor/Support: read-only compliance or helpdesk access.</li><li>Customer: own accounts and self-service transactions.</li></ul></aside>
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Accounts | SecureBank{% endblock %}
+{% block eyebrow %}Account workspace{% endblock %}
+{% block heading %}Accounts{% endblock %}
+{% block content %}
+<section class="panel reveal">
+    <div class="panel-head">
+        <h2>Account list</h2>
+        {% if current_user.has_permission('OPEN_ACCOUNT') %}<a class="primary-button small" href="{{ url_for('accounts.create_account') }}">Open Account</a>{% endif %}
+    </div>
+    <form class="filter-row" method="get">
+        <input class="input" name="q" value="{{ search }}" placeholder="Search account, customer, email">
+        <select class="input" name="status">
+            <option value="">All statuses</option>
+            {% for value in ['active','frozen','closed'] %}<option value="{{ value }}" {{ 'selected' if status==value else '' }}>{{ value|title }}</option>{% endfor %}
+        </select>
+        <button class="ghost-button" type="submit">Filter</button>
+    </form>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Account</th><th>Customer</th><th>Type</th><th>Status</th><th>Balance</th><th></th></tr></thead>
+            <tbody>
+            {% for account in accounts %}
+                <tr>
+                    <td><strong>{{ account.account_number }}</strong></td>
+                    <td>{{ account.owner.name }}<br><small>{{ account.owner.email }}</small></td>
+                    <td>{{ account.account_type }}</td>
+                    <td><span class="status-chip {{ account.status }}">{{ account.status|title }}</span></td>
+                    <td>{{ account.display_balance }}</td>
+                    <td><a class="ghost-button small" href="{{ url_for('accounts.detail', account_number=account.account_number) }}">Open</a></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6" class="center muted">No accounts found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

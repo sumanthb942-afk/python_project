@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Transfer | SecureBank{% endblock %}
+{% block eyebrow %}Money movement{% endblock %}
+{% block heading %}Transfer funds{% endblock %}
+{% block content %}
+<section class="auth-layout">
+    <form class="form-card reveal" method="post">
+        {{ form.hidden_tag() }}
+        <label>{{ form.from_account_number.label }}{{ form.from_account_number(class="input", placeholder="Sender account") }}</label>
+        {% for error in form.from_account_number.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <label>{{ form.to_account_number.label }}{{ form.to_account_number(class="input", placeholder="Recipient account") }}</label>
+        {% for error in form.to_account_number.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <label>{{ form.amount.label }}{{ form.amount(class="input", placeholder="2500.00") }}</label>
+        {% for error in form.amount.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <label>{{ form.note.label }}{{ form.note(class="input textarea", placeholder="Optional transfer note") }}</label>
+        {% for error in form.note.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <button class="primary-button full" type="submit">Transfer securely</button>
+    </form>
+    <aside class="info-panel reveal delay-1"><h3>Atomic transfer</h3><p>Sender debit and receiver credit are handled together. If one side fails, the full transfer is rolled back.</p></aside>
+</section>
+{% endblock %}

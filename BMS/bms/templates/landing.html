@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}SecureBank BMS{% endblock %}
+{% block eyebrow %}Local banking project{% endblock %}
+{% block heading %}A secure local Bank Management System{% endblock %}
+{% block content %}
+<section class="hero-grid">
+    <div class="hero-card reveal">
+        <span class="badge">Python • Flask • SQLite • OpenRouter</span>
+        <h2>Role-based banking operations for a clean project presentation.</h2>
+        <p>Create users, assign roles, open accounts, deposit, withdraw, transfer funds, view histories, export reports, and audit important actions from one smooth local interface.</p>
+        <div class="action-row">
+            <a class="primary-button" href="{{ url_for('auth.login') }}">Enter System</a>
+            <a class="ghost-button" href="{{ url_for('auth.register') }}">Create Customer Profile</a>
+        </div>
+    </div>
+    <div class="vault-card reveal delay-1">
+        <div class="vault-ring"></div>
+        <h3>Local Demo Security</h3>
+        <ul class="check-list">
+            <li>SQLite database inside the project instance folder</li>
+            <li>CSRF-protected forms</li>
+            <li>Rate-limited login and money routes</li>
+            <li>Password hashing</li>
+            <li>Granular role-based permissions</li>
+            <li>Audit logs and CSV exports</li>
+        </ul>
+    </div>
+</section>
+<section class="feature-grid">
+    <article class="feature-card reveal"><strong>Defined roles</strong><span>Customer, accountant, manager, auditor, support, and admin each get different pages.</span></article>
+    <article class="feature-card reveal"><strong>Safe transactions</strong><span>Debits and credits are validated, audited, and committed safely.</span></article>
+    <article class="feature-card reveal"><strong>Presentation-ready</strong><span>Seeded demo users, demo accounts, reports, and a polished UI.</span></article>
+</section>
+{% endblock %}

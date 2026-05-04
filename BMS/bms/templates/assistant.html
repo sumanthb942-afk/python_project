@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}AI Assistant | SecureBank{% endblock %}
+{% block eyebrow %}OpenRouter AI help{% endblock %}
+{% block heading %}AI Assistant{% endblock %}
+{% block content %}
+<section class="assistant-page panel reveal">
+    <h2>Ask questions about the system</h2>
+    <p class="muted">Use the floating AI button or ask here. Do not enter passwords, OTPs, API keys, or sensitive secrets.</p>
+    <div class="large-assistant-box" id="pageAssistantMessages">
+        <div class="bot-bubble">Example: How do I open a customer account safely?</div>
+    </div>
+    <form class="assistant-form wide" id="pageAssistantForm" action="{{ url_for('ai.ask') }}" method="post">
+        {{ form.hidden_tag() }}
+        {{ form.message(class="input", id="pageAssistantInput", placeholder="Ask SecureBank AI...") }}
+        <button class="primary-button" type="submit">Ask</button>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Permissions | SecureBank{% endblock %}
+{% block eyebrow %}Role-based access control{% endblock %}
+{% block heading %}Who can do what{% endblock %}
+{% block content %}
+<section class="role-grid reveal">
+    {% for role in role_order %}
+    <article class="role-card">
+        <span class="role-chip">{{ role_labels[role] }}</span>
+        <p>{{ role_descriptions[role] }}</p>
+        <div class="permission-pills compact">
+            {% for permission in role_permissions[role] %}
+            <span>{{ permission_labels[permission] }}</span>
+            {% endfor %}
+        </div>
+    </article>
+    {% endfor %}
+</section>
+<section class="panel reveal delay-1">
+    <div class="panel-head"><h2>Permission matrix</h2></div>
+    <div class="table-wrap">
+        <table class="data-table permission-table">
+            <thead>
+                <tr>
+                    <th>Permission</th>
+                    {% for role in role_order %}<th>{{ role_labels[role] }}</th>{% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for permission, label in permission_labels.items() %}
+                <tr>
+                    <td><strong>{{ label }}</strong><br><small>{{ permission }}</small></td>
+                    {% for role in role_order %}
+                    <td>{% if permission in role_permissions[role] %}<span class="allow-dot">✓</span>{% else %}<span class="deny-dot">—</span>{% endif %}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

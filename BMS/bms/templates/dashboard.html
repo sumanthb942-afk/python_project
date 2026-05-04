@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | SecureBank{% endblock %}
+{% block eyebrow %}Live overview{% endblock %}
+{% block heading %}{{ current_user.role_label }} Dashboard{% endblock %}
+{% block content %}
+<section class="role-summary reveal">
+    <div>
+        <span class="badge">Current role: {{ current_user.role_label }}</span>
+        <h2>Your allowed workspace</h2>
+        <p>{{ role_description }}</p>
+    </div>
+    <div class="permission-pills">
+        {% for permission, label in permission_labels.items() %}
+            {% if current_user.has_permission(permission) %}<span>{{ label }}</span>{% endif %}
+        {% endfor %}
+    </div>
+</section>
+
+{% if current_user.has_permission('VIEW_ALL_ACCOUNTS') %}
+<section class="metrics-grid reveal">
+    <article class="metric-card"><span>Total users</span><strong>{{ total_users }}</strong></article>
+    <article class="metric-card"><span>Total accounts</span><strong>{{ total_accounts }}</strong></article>
+    <article class="metric-card"><span>Active accounts</span><strong>{{ active_accounts }}</strong></article>
+    <article class="metric-card"><span>Total bank balance</span><strong>₹{{ "{:,.2f}".format(total_balance) }}</strong></article>
+</section>
+<section class="quick-actions reveal delay-1">
+    {% if current_user.has_permission('OPEN_ACCOUNT') %}<a class="feature-card" href="{{ url_for('accounts.create_account') }}"><strong>Open account</strong><span>Create savings/current accounts for customers.</span></a>{% endif %}
+    {% if current_user.has_permission('PROCESS_DEPOSIT') %}<a class="feature-card" href="{{ url_for('transactions.deposit') }}"><strong>Process deposit</strong><span>Add money to an active account.</span></a>{% endif %}
+    {% if current_user.has_permission('PROCESS_TRANSFER') %}<a class="feature-card" href="{{ url_for('transactions.transfer') }}"><strong>Process transfer</strong><span>Move money between active accounts.</span></a>{% endif %}
+    {% if current_user.has_permission('VIEW_AUDIT_LOGS') %}<a class="feature-card" href="{{ url_for('admin.audit_logs') }}"><strong>Audit logs</strong><span>Review sensitive system events.</span></a>{% endif %}
+    {% if current_user.has_permission('EXPORT_REPORTS') %}<a class="feature-card" href="{{ url_for('reports.index') }}"><strong>Reports</strong><span>Download local account and transaction CSV files.</span></a>{% endif %}
+    {% if current_user.has_permission('VIEW_USERS') %}<a class="feature-card" href="{{ url_for('admin.permissions') }}"><strong>Role matrix</strong><span>Show who can do what in the system.</span></a>{% endif %}
+</section>
+<section class="split-grid">
+    <div class="panel reveal">
+        <div class="panel-head"><h2>Recent transactions</h2><a href="{{ url_for('accounts.list_accounts') }}">View accounts</a></div>
+        {% include "partials/transactions_table.html" %}
+    </div>
+    <div class="panel reveal delay-1">
+        <div class="panel-head"><h2>Recent audit logs</h2>{% if current_user.has_permission('VIEW_AUDIT_LOGS') %}<a href="{{ url_for('admin.audit_logs') }}">All logs</a>{% endif %}</div>
+        <div class="timeline">
+            {% for log in recent_audits %}
+            <div class="timeline-item"><strong>{{ log.action }}</strong><span>{{ log.details or 'No details' }}</span><small>{{ log.created_at.strftime('%d %b %Y, %I:%M %p') }}</small></div>
+            {% else %}<p class="muted">No audit logs yet.</p>{% endfor %}
+        </div>
+    </div>
+</section>
+{% else %}
+<section class="metrics-grid reveal">
+    <article class="metric-card wide"><span>Your total balance</span><strong>₹{{ "{:,.2f}".format(total_balance) }}</strong></article>
+    <article class="metric-card"><span>Your accounts</span><strong>{{ my_accounts|length }}</strong></article>
+    <article class="metric-card"><span>Security status</span><strong>Active</strong></article>
+</section>
+<section class="quick-actions reveal delay-1">
+    <a class="feature-card" href="{{ url_for('accounts.list_accounts') }}"><strong>My accounts</strong><span>View balances and account history.</span></a>
+    <a class="feature-card" href="{{ url_for('transactions.transfer') }}"><strong>Transfer</strong><span>Send money from your own active account.</span></a>
+    <a class="feature-card" href="{{ url_for('ai.assistant_page') }}"><strong>AI Help</strong><span>Ask how to use the demo safely.</span></a>
+</section>
+<section class="split-grid">
+    <div class="panel reveal">
+        <div class="panel-head"><h2>My accounts</h2><a href="{{ url_for('accounts.list_accounts') }}">Open list</a></div>
+        <div class="account-stack">
+        {% for account in my_accounts %}
+            <a class="account-tile" href="{{ url_for('accounts.detail', account_number=account.account_number) }}">
+                <span>{{ account.account_type }} • {{ account.status|title }}</span>
+                <strong>{{ account.account_number }}</strong>
+                <em>{{ account.display_balance }}</em>
+            </a>
+        {% else %}
+            <p class="muted">No bank account opened yet. Ask an accountant, manager, or admin user to open one.</p>
+        {% endfor %}
+        </div>
+    </div>
+    <div class="panel reveal delay-1">
+        <div class="panel-head"><h2>Recent activity</h2></div>
+        {% include "partials/transactions_table.html" %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

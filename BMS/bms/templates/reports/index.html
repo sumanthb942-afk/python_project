@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Reports | SecureBank{% endblock %}
+{% block eyebrow %}Local reporting{% endblock %}
+{% block heading %}Reports and exports{% endblock %}
+{% block content %}
+<section class="metrics-grid reveal">
+    <article class="metric-card"><span>Customers</span><strong>{{ total_customers }}</strong></article>
+    <article class="metric-card"><span>Staff users</span><strong>{{ total_staff }}</strong></article>
+    <article class="metric-card"><span>Transactions</span><strong>{{ transaction_count }}</strong></article>
+    <article class="metric-card"><span>Total balance</span><strong>₹{{ "{:,.2f}".format(total_balance) }}</strong></article>
+</section>
+<section class="split-grid">
+    <div class="panel reveal">
+        <div class="panel-head"><h2>Account status</h2></div>
+        <div class="permission-pills">
+            <span>Active: {{ active_accounts }}</span>
+            <span>Frozen: {{ frozen_accounts }}</span>
+            <span>Closed: {{ closed_accounts }}</span>
+        </div>
+        <div class="report-actions">
+            <a class="primary-button" href="{{ url_for('reports.transactions_csv') }}">Download Transactions CSV</a>
+            <a class="ghost-button" href="{{ url_for('reports.accounts_csv') }}">Download Accounts CSV</a>
+        </div>
+    </div>
+    <div class="panel reveal delay-1">
+        <div class="panel-head"><h2>Top balances</h2></div>
+        <div class="account-stack">
+            {% for account in largest_accounts %}
+            <a class="account-tile" href="{{ url_for('accounts.detail', account_number=account.account_number) }}">
+                <span>{{ account.owner.name }} • {{ account.account_type }}</span>
+                <strong>{{ account.account_number }}</strong>
+                <em>{{ account.display_balance }}</em>
+            </a>
+            {% else %}
+            <p class="muted">No accounts found.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

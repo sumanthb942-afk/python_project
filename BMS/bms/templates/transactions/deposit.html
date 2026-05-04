@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Deposit | SecureBank{% endblock %}
+{% block eyebrow %}Money movement{% endblock %}
+{% block heading %}Deposit funds{% endblock %}
+{% block content %}
+<section class="auth-layout">
+    <form class="form-card reveal" method="post">
+        {{ form.hidden_tag() }}
+        <label>{{ form.account_number.label }}{{ form.account_number(class="input", placeholder="SB1234567890") }}</label>
+        {% for error in form.account_number.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <label>{{ form.amount.label }}{{ form.amount(class="input", placeholder="1000.00") }}</label>
+        {% for error in form.amount.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <label>{{ form.note.label }}{{ form.note(class="input textarea", placeholder="Optional note") }}</label>
+        {% for error in form.note.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <button class="primary-button full" type="submit">Deposit securely</button>
+    </form>
+    <aside class="info-panel reveal delay-1"><h3>Protected deposit</h3><p>The route is CSRF-protected, rate-limited, audited, and validates active account status.</p></aside>
+</section>
+{% endblock %}

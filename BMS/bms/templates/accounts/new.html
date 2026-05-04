@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Open Account | SecureBank{% endblock %}
+{% block eyebrow %}Bank operations{% endblock %}
+{% block heading %}Open a new account{% endblock %}
+{% block content %}
+<section class="auth-layout">
+    <form class="form-card reveal" method="post">
+        {{ form.hidden_tag() }}
+        <label>{{ form.owner_email.label }}{{ form.owner_email(class="input", placeholder="customer@example.com") }}</label>
+        {% for error in form.owner_email.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <label>{{ form.account_type.label }}{{ form.account_type(class="input") }}</label>
+        {% for error in form.account_type.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <label>{{ form.initial_deposit.label }}{{ form.initial_deposit(class="input", placeholder="5000.00") }}</label>
+        {% for error in form.initial_deposit.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        <button class="primary-button full" type="submit">Create account</button>
+    </form>
+    <aside class="info-panel reveal delay-1">
+        <h3>Opening rules</h3>
+        <ul class="check-list"><li>Customer must already exist.</li><li>Account number is generated securely.</li><li>Initial deposit creates the first transaction entry.</li></ul>
+    </aside>
+</section>
+{% endblock %}

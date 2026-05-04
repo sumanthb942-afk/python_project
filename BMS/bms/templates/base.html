@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}Secure Bank Management System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" href="{{ url_for('dashboard.index') if current_user.is_authenticated else url_for('auth.landing') }}">
+                <span class="brand-icon">🏦</span>
+                <span>
+                    <strong>SecureBank</strong>
+                    <small>Local BMS Demo</small>
+                </span>
+            </a>
+            {% if current_user.is_authenticated %}
+            <nav class="nav-stack">
+                <a class="nav-link {{ 'active' if current_path.startswith('/dashboard') else '' }}" href="{{ url_for('dashboard.index') }}">Dashboard</a>
+                <a class="nav-link {{ 'active' if current_path.startswith('/accounts') else '' }}" href="{{ url_for('accounts.list_accounts') }}">Accounts</a>
+                {% if current_user.has_permission('DEPOSIT_OWN') or current_user.has_permission('PROCESS_DEPOSIT') %}
+                <a class="nav-link {{ 'active' if current_path == '/transactions/deposit' else '' }}" href="{{ url_for('transactions.deposit') }}">Deposit</a>
+                {% endif %}
+                {% if current_user.has_permission('WITHDRAW_OWN') or current_user.has_permission('PROCESS_WITHDRAWAL') %}
+                <a class="nav-link {{ 'active' if current_path == '/transactions/withdraw' else '' }}" href="{{ url_for('transactions.withdraw') }}">Withdraw</a>
+                {% endif %}
+                {% if current_user.has_permission('TRANSFER_OWN') or current_user.has_permission('PROCESS_TRANSFER') %}
+                <a class="nav-link {{ 'active' if current_path == '/transactions/transfer' else '' }}" href="{{ url_for('transactions.transfer') }}">Transfer</a>
+                {% endif %}
+                <a class="nav-link {{ 'active' if current_path.startswith('/assistant') else '' }}" href="{{ url_for('ai.assistant_page') }}">AI Assistant</a>
+
+                {% if current_user.is_staff_user %}
+                <span class="nav-section">Role workspace</span>
+                {% if current_user.has_permission('OPEN_ACCOUNT') %}
+                <a class="nav-link" href="{{ url_for('accounts.create_account') }}">Open Account</a>
+                {% endif %}
+                {% if current_user.has_permission('VIEW_USERS') %}
+                <a class="nav-link {{ 'active' if current_path == '/admin/users' else '' }}" href="{{ url_for('admin.users') }}">Users</a>
+                <a class="nav-link {{ 'active' if current_path == '/admin/permissions' else '' }}" href="{{ url_for('admin.permissions') }}">Permissions</a>
+                {% endif %}
+                {% if current_user.has_permission('VIEW_AUDIT_LOGS') %}
+                <a class="nav-link {{ 'active' if current_path.startswith('/admin/audit') else '' }}" href="{{ url_for('admin.audit_logs') }}">Audit Logs</a>
+                {% endif %}
+                {% if current_user.has_permission('EXPORT_REPORTS') %}
+                <a class="nav-link {{ 'active' if current_path.startswith('/reports') else '' }}" href="{{ url_for('reports.index') }}">Reports</a>
+                {% endif %}
+                {% endif %}
+            </nav>
+            <div class="user-pill">
+                <div class="avatar">{{ current_user.name[:1].upper() }}</div>
+                <div>
+                    <strong>{{ current_user.name }}</strong>
+                    <small>{{ current_user.role_label }}</small>
+                </div>
+            </div>
+            {% endif %}
+        </aside>
+
+        <main class="main-area page-transition">
+            <header class="topbar">
+                <button class="ghost-button menu-button" id="menuButton" type="button">☰</button>
+                <div>
+                    <p class="eyebrow">{% block eyebrow %}Banking workspace{% endblock %}</p>
+                    <h1>{% block heading %}Secure Bank Management System{% endblock %}</h1>
+                </div>
+                <div class="topbar-actions">
+                    {% if current_user.is_authenticated %}
+                    <span class="role-chip">{{ current_user.role_label }}</span>
+                    <a class="ghost-button" href="{{ url_for('auth.logout') }}">Logout</a>
+                    {% else %}
+                    <a class="ghost-button" href="{{ url_for('auth.login') }}">Login</a>
+                    <a class="primary-button small" href="{{ url_for('auth.register') }}">Register</a>
+                    {% endif %}
+                </div>
+            </header>
+
+            <section class="flash-area">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </section>
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    {% if current_user.is_authenticated %}
+    <button class="assistant-toggle" id="assistantToggle" type="button">AI</button>
+    <section class="assistant-dock" id="assistantDock" aria-live="polite">
+        <div class="assistant-head">
+            <div>
+                <strong>SecureBank AI</strong>
+                <small>OpenRouter assistant</small>
+            </div>
+            <button class="icon-button" id="assistantClose" type="button">×</button>
+        </div>
+        <div class="assistant-messages" id="assistantMessages">
+            <div class="bot-bubble">Ask me about role permissions, safe banking operations, reports, or demo usage.</div>
+        </div>
+        <form class="assistant-form" id="assistantForm" action="{{ url_for('ai.ask') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input name="message" id="assistantInput" maxlength="700" placeholder="Ask the assistant..." autocomplete="off">
+            <button class="primary-button" type="submit">Send</button>
+        </form>
+    </section>
+    {% endif %}
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

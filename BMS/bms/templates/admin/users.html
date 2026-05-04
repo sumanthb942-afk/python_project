@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Users | SecureBank{% endblock %}
+{% block eyebrow %}Admin control{% endblock %}
+{% block heading %}Users{% endblock %}
+{% block content %}
+<section class="panel reveal">
+    <div class="panel-head">
+        <h2>User directory</h2>
+        {% if current_user.has_permission('CREATE_USERS') %}<a class="primary-button small" href="{{ url_for('admin.create_user') }}">Create User</a>{% endif %}
+    </div>
+    <form class="filter-row" method="get">
+        <input class="input" name="q" value="{{ search }}" placeholder="Search name or email">
+        <select class="input" name="role">
+            <option value="">All roles</option>
+            {% for value in ROLE_ORDER %}<option value="{{ value }}" {{ 'selected' if role==value else '' }}>{{ ROLE_LABELS[value] }}</option>{% endfor %}
+        </select>
+        <button class="ghost-button" type="submit">Filter</button>
+    </form>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th></th></tr></thead>
+            <tbody>
+            {% for user in users %}
+            <tr>
+                <td><strong>{{ user.name }}</strong></td>
+                <td>{{ user.email }}</td>
+                <td><span class="status-chip">{{ user.role_label }}</span></td>
+                <td><span class="status-chip {{ 'active' if user.is_active else 'frozen' }}">{{ 'Active' if user.is_active else 'Inactive' }}</span></td>
+                <td>{{ user.created_at.strftime('%d %b %Y') }}</td>
+                <td class="row-actions">
+                    {% if current_user.has_permission('EDIT_USERS') %}
+                    <a class="ghost-button small" href="{{ url_for('admin.edit_user', user_id=user.id) }}">Edit</a>
+                    {% endif %}
+                    {% if current_user.has_permission('TOGGLE_USERS') %}
+                    <form method="post" action="{{ url_for('admin.toggle_user', user_id=user.id) }}" data-confirm="Change this user's active status?">
+                        {{ empty_form.hidden_tag() }}
+                        <button class="ghost-button small" type="submit">{{ 'Disable' if user.is_active else 'Enable' }}</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="center muted">No users found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
